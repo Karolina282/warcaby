@@ -1,0 +1,13 @@
+# Skompilowane pliki i katalog Mavena
+target/
+*.class
+
+# Ustawienia VS Code i IntelliJ
+.vscode/
+.idea/
+*.iml
+out/
+
+# Pliki systemowe
+.DS_Store
+Thumbs.db
