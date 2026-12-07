@@ -1,0 +1,71 @@
+package checkers.model;
+
+/**
+ * Plansza 8x8 złożona z pól
+ * Plansza tylko przechowuje piony i je przestawia
+ * Nie sprawdza zasad gry, to robi logika gry (reguły ruchu)
+ */
+public class Board {
+
+    public static final int SIZE = 8;
+
+    private final Field[][] fields = new Field[SIZE][SIZE];
+
+    /** Tworzy pustą planszę */
+    public Board() {
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                fields[row][col] = new Field(new Position(row, col));
+            }
+        }
+    }
+
+    public Field getField(Position position) {
+        return fields[position.getRow()][position.getCol()];
+    }
+
+    /** Zwraca pion z podanego pola albo null, jeśli pole jest puste */
+    public Piece getPiece(Position position) {
+        return getField(position).getPiece();
+    }
+
+    public boolean isEmpty(Position position) {
+        return getField(position).isEmpty();
+    }
+
+    /** Stawia pion na polu, piony są na ciemnych polach */
+    public void placePiece(Position position, Piece piece) {
+        if (!position.isDark()) {
+            throw new IllegalArgumentException("Pion może stać tylko na ciemnym polu: " + position);
+        }
+        getField(position).setPiece(piece);
+    }
+
+    public void removePiece(Position position) {
+        getField(position).removePiece();
+    }
+
+    /** Przestawia pion z jednego pola na drugie */
+    public void movePiece(Position from, Position to) {
+        Piece piece = getPiece(from);
+        if (piece == null) {
+            throw new IllegalStateException("Na polu " + from + " nie ma piona");
+        }
+        removePiece(from);
+        placePiece(to, piece);
+    }
+
+    /** Liczy piony danego koloru */
+    public int countPieces(Color color) {
+        int count = 0;
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                Piece piece = fields[row][col].getPiece();
+                if (piece != null && piece.getColor() == color) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+}
