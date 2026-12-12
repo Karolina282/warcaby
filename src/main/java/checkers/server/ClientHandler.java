@@ -47,11 +47,12 @@ public class ClientHandler implements Runnable {
             while (running && (line = in.readLine()) != null) {
                 session.handleClientInput(playerColor, line);
             }
-        } catch (IOException e) {
+        } catch (IOException ignored) {
+            // Błąd odczytu gniazda (nagłe zerwanie połączenia)
+        } finally {
             if (running) {
                 session.handleClientInput(playerColor, "QUIT");
             }
-        } finally {
             close();
         }
     }
