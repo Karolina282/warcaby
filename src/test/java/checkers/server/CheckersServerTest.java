@@ -1,5 +1,7 @@
 package checkers.server;
 
+import checkers.logic.Game;
+import checkers.model.BoardFactory;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -20,7 +22,7 @@ class CheckersServerTest {
     }
 
     @Test
-    void shouldPairTwoClientsAndRelayGameMessages() throws Exception {
+    void shouldPairTwoClientsAndPlayRealGameOverNetwork() throws Exception {
         CheckersServer server = startTestServer();
         int port = server.getLocalPort();
 
@@ -39,6 +41,11 @@ class CheckersServerTest {
             assertTrue(blackIn.readLine().startsWith("BOARD "));
             assertEquals("TURN WHITE", blackIn.readLine());
 
+            // Niepoprawny ruch zwraca ERROR
+            whiteOut.println("A3-A4");
+            assertTrue(whiteIn.readLine().startsWith("ERROR "));
+
+            // Poprawny ruch otwierający białych zmienia stan gry i turę
             whiteOut.println("A3-B4");
             assertEquals("INFO Wykonano ruch: A3-B4", blackIn.readLine());
             assertTrue(blackIn.readLine().startsWith("BOARD "));
@@ -72,7 +79,7 @@ class CheckersServerTest {
     }
 
     private CheckersServer startTestServer() throws InterruptedException {
-        CheckersServer server = new CheckersServer(0, FakeGameEngine::new);
+        CheckersServer server = new CheckersServer(0, () -> new Game(BoardFactory.create()));
         Thread serverThread = new Thread(() -> {
             try {
                 server.start();

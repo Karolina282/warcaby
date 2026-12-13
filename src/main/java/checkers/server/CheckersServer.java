@@ -1,6 +1,8 @@
 package checkers.server;
 
+import checkers.logic.Game;
 import checkers.logic.GameEngine;
+import checkers.model.BoardFactory;
 import checkers.model.Color;
 
 import java.io.IOException;
@@ -74,5 +76,18 @@ public class CheckersServer {
         new Thread(whiteHandler, "Player-WHITE").start();
         new Thread(blackHandler, "Player-BLACK").start();
         session.startGame();
+    }
+
+    /**
+     * Punkt startowy serwera warcabów
+     */
+    public static void main(String[] args) {
+        int port = (args.length > 0) ? Integer.parseInt(args[0]) : DEFAULT_PORT;
+        CheckersServer server = new CheckersServer(port, () -> new Game(BoardFactory.create()));
+        try {
+            server.start();
+        } catch (IOException e) {
+            System.err.println("Błąd uruchomienia serwera: " + e.getMessage());
+        }
     }
 }
