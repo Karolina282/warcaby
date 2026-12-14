@@ -1,0 +1,110 @@
+classDiagram
+    direction LR
+
+    class BoardFactory {
+        <<Factory>>
+        +create() Board$
+    }
+
+    class Board {
+        +int SIZE$
+        -Field[][] fields
+        +getPiece(Position) Piece
+        +placePiece(Position, Piece) void
+        +removePiece(Position) Piece
+        +movePiece(Position, Position) void
+    }
+
+    class Field {
+        -Position position
+        -Piece piece
+        +isEmpty() boolean
+        +isDark() boolean
+    }
+
+    class Piece {
+        -Color color
+    }
+
+    class Position {
+        -int row
+        -int col
+        +fromAlgebraic(String) Position$
+        +toAlgebraic() String
+    }
+
+    class Move {
+        -Position from
+        -Position to
+        +parse(String) Move$
+    }
+
+    class MoveResult {
+        -boolean valid
+        -boolean capture
+        -Position capturedPosition
+        -String message
+    }
+
+    class GameEngine {
+        <<Facade>>
+        +getBoard() Board
+        +getCurrentTurn() Color
+        +isGameOver() boolean
+        +getWinner() Color
+        +makeMove(Color, Move) MoveResult
+        +resign(Color) void
+        +addListener(GameListener) void
+    }
+
+    class Game {
+        -Board board
+        -GameState state
+        -MoveRule moveRule
+        -List~GameListener~ listeners
+        -Color winner
+        +setState(GameState) void
+    }
+
+    class GameState {
+        <<State>>
+        +getTurnColor() Color
+        +handleMove(Game, Color, Move) MoveResult
+    }
+
+    class WhiteTurnState
+    class BlackTurnState
+    class FinishedState
+
+    class MoveRule {
+        <<Strategy>>
+        +validate(Board, Color, Move) MoveResult
+    }
+
+    class StandardPawnRule
+
+    class GameListener {
+        <<Observer>>
+        +onBoardUpdated(Board) void
+        +onTurnChanged(Color) void
+        +onGameOver(Color, String) void
+    }
+
+    BoardFactory ..> Board
+    Board "1" *-- "64" Field
+    Field "1" o-- "0..1" Piece
+    Field "1" --> "1" Position
+    Move "1" --> "2" Position
+
+    GameEngine <|.. Game
+    Game "1" o-- "1" Board
+    Game "1" *-- "1" GameState
+    Game "1" *-- "1" MoveRule
+    Game "1" o-- "*" GameListener
+
+    GameState <|.. WhiteTurnState
+    GameState <|.. BlackTurnState
+    GameState <|.. FinishedState
+
+    MoveRule <|.. StandardPawnRule
+    MoveRule ..> MoveResult

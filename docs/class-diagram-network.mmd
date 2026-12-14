@@ -1,0 +1,122 @@
+classDiagram
+    direction RL
+
+    class CheckersClient {
+        -String host
+        -int port
+        -ConsoleView view
+        -ConsoleInput input
+        +start() void
+        +main(String[]) void$
+    }
+
+    class ServerListener {
+        -BufferedReader in
+        -ConsoleView view
+        -BoardSerializer boardSerializer
+        +run() void
+        +stop() void
+    }
+
+    class ConsoleView {
+        +formatBoard(Board) String
+        +printBoard(Board) void
+        +printMessage(String) void
+    }
+
+    class ConsoleInput {
+        +parseMove(String) Move
+        +isQuitCommand(String) boolean
+    }
+
+    class ServerMessage {
+        -MessageType type
+        -String payload
+        +format() String
+        +parse(String) ServerMessage$
+    }
+
+    class MessageType {
+        <<enumeration>>
+        WELCOME
+        BOARD
+        TURN
+        INFO
+        ERROR
+        MOVE
+        QUIT
+    }
+
+    class BoardSerializer {
+        +serialize(Board) String
+        +deserialize(String) Board
+    }
+
+    class CheckersServer {
+        -int port
+        -Supplier~GameEngine~ engineSupplier
+        +start() void
+        +stop() void
+        +main(String[]) void$
+    }
+
+    class ClientHandler {
+        -Socket socket
+        -Color playerColor
+        -GameSession session
+        +run() void
+        +send(ServerMessage) void
+        +close() void
+    }
+
+    class GameSession {
+        -GameEngine engine
+        -ClientHandler whitePlayer
+        -ClientHandler blackPlayer
+        +start() void
+        +handleCommand(Color, String) void
+        +disconnect(Color) void
+    }
+
+    class CommandParser {
+        +parse(String) Command
+    }
+
+    class Command {
+        <<Command>>
+        +execute(GameSession, Color) void
+    }
+
+    class MoveCommand {
+        -Move move
+    }
+
+    class ResignCommand
+
+    class GameEngine {
+        <<Facade - checkers.logic>>
+    }
+
+    class GameListener {
+        <<Observer - checkers.logic>>
+    }
+
+    CheckersClient "1" *-- "1" ConsoleView
+    CheckersClient "1" *-- "1" ConsoleInput
+    CheckersClient ..> ServerListener
+    ServerListener "1" --> "1" ConsoleView
+    ServerListener "1" *-- "1" BoardSerializer
+    ServerListener ..> ServerMessage
+    ServerMessage "1" --> "1" MessageType
+
+    CheckersServer ..> GameSession
+    CheckersServer ..> ClientHandler
+    GameSession "1" *-- "2" ClientHandler
+    ClientHandler "1" --> "1" GameSession
+    GameSession "1" o-- "1" CommandParser
+    GameSession "1" o-- "1" GameEngine
+    GameListener <|.. GameSession
+
+    CommandParser ..> Command
+    Command <|.. MoveCommand
+    Command <|.. ResignCommand
