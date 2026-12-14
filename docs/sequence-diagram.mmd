@@ -1,0 +1,52 @@
+sequenceDiagram
+    autonumber
+    actor Player1 as Player 1 (WHITE)
+    participant Client1 as CheckersClient (P1)
+    participant Handler1 as ClientHandler (P1)
+    participant Session as GameSession
+    participant Parser as CommandParser
+    participant Cmd as MoveCommand
+    participant Game as Game (GameEngine)
+    participant Handler2 as ClientHandler (P2)
+    participant Client2 as ServerListener (P2)
+
+    Player1->>Client1: types "A3-B4"
+    Client1->>Client1: ConsoleInput.parseMove("A3-B4")
+    Client1->>Handler1: TCP: "MOVE A3-B4"
+    activate Handler1
+    Handler1->>Session: handleCommand(WHITE, "MOVE A3-B4")
+    activate Session
+    Session->>Parser: parse("MOVE A3-B4")
+    Parser-->>Session: MoveCommand(A3->B4)
+    Session->>Cmd: execute(session, WHITE)
+    activate Cmd
+    Cmd->>Game: makeMove(WHITE, move)
+    activate Game
+    Game->>Game: GameState.handleMove() + MoveRule.validate()
+
+    alt Valid move
+        Game->>Session: onBoardUpdated(board)
+        Session->>Handler1: send(BOARD <state>)
+        Session->>Handler2: send(BOARD <state>)
+        Handler2-->>Client2: TCP: "BOARD <state>"
+        Client2->>Client2: ConsoleView.printBoard(board)
+
+        Game->>Session: onTurnChanged(BLACK)
+        Session->>Handler1: send(TURN BLACK)
+        Session->>Handler2: send(TURN BLACK)
+        Handler2-->>Client2: TCP: "TURN BLACK"
+        Client2->>Client2: ConsoleView.printMessage("Turn: BLACK")
+
+        Game-->>Cmd: MoveResult(valid=true)
+        Cmd->>Handler1: send(INFO Move executed)
+        Cmd->>Handler2: send(INFO Move executed)
+    else Invalid move
+        Game-->>Cmd: MoveResult(valid=false, reason)
+        deactivate Game
+        Cmd->>Handler1: send(ERROR <reason>)
+        Handler1-->>Client1: TCP: "ERROR <reason>"
+        Client1->>Client1: ConsoleView.printMessage(reason)
+    end
+    deactivate Cmd
+    deactivate Session
+    deactivate Handler1

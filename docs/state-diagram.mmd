@@ -1,0 +1,16 @@
+stateDiagram-v2
+    direction LR
+
+    [*] --> WhiteTurnState : BoardFactory.create()
+
+    WhiteTurnState : WhiteTurnState<br/>(invalid move → stay)
+    BlackTurnState : BlackTurnState<br/>(invalid move → stay)
+    FinishedState : FinishedState<br/>(all moves → ignored)
+
+    WhiteTurnState --> BlackTurnState : valid move [black can move]
+    BlackTurnState --> WhiteTurnState : valid move [white can move]
+
+    WhiteTurnState --> FinishedState : win / resign / disconnect
+    BlackTurnState --> FinishedState : win / resign / disconnect
+
+    FinishedState --> [*] : session closed
