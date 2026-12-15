@@ -32,7 +32,7 @@ classDiagram
     class ServerMessage {
         -MessageType type
         -String payload
-        +format() String
+        +toString() String
         +parse(String) ServerMessage$
     }
 
@@ -65,26 +65,27 @@ classDiagram
         -Color playerColor
         -GameSession session
         +run() void
-        +send(ServerMessage) void
+        +sendMessage(ServerMessage) void
         +close() void
     }
 
     class GameSession {
-        -GameEngine engine
-        -ClientHandler whitePlayer
-        -ClientHandler blackPlayer
-        +start() void
-        +handleCommand(Color, String) void
-        +disconnect(Color) void
+        -GameEngine gameEngine
+        -CommandParser commandParser
+        -BoardSerializer boardSerializer
+        -Map playerSenders
+        +registerPlayer(Color, Consumer) void
+        +startGame() void
+        +handleClientInput(Color, String) void
     }
 
     class CommandParser {
-        +parse(String) Command
+        +parse(Color, String) Command
     }
 
     class Command {
         <<Command>>
-        +execute(GameSession, Color) void
+        +execute() void
     }
 
     class MoveCommand {
@@ -101,19 +102,21 @@ classDiagram
         <<Observer - checkers.logic>>
     }
 
-    CheckersClient "1" *-- "1" ConsoleView
-    CheckersClient "1" *-- "1" ConsoleInput
+    CheckersClient "1" o-- "1" ConsoleView
+    CheckersClient "1" o-- "1" ConsoleInput
     CheckersClient ..> ServerListener
     ServerListener "1" --> "1" ConsoleView
     ServerListener "1" *-- "1" BoardSerializer
     ServerListener ..> ServerMessage
     ServerMessage "1" --> "1" MessageType
 
+    CheckersClient ..> CheckersServer : TCP connection
+
     CheckersServer ..> GameSession
     CheckersServer ..> ClientHandler
-    GameSession "1" *-- "2" ClientHandler
     ClientHandler "1" --> "1" GameSession
-    GameSession "1" o-- "1" CommandParser
+    GameSession "1" *-- "1" CommandParser
+    GameSession "1" *-- "1" BoardSerializer
     GameSession "1" o-- "1" GameEngine
     GameListener <|.. GameSession
 

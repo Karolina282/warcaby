@@ -1,14 +1,14 @@
 stateDiagram-v2
     direction LR
 
-    [*] --> WhiteTurnState : BoardFactory.create()
+    [*] --> WhiteTurnState : new Game(board)
 
     WhiteTurnState : WhiteTurnState<br/>(invalid move → stay)
     BlackTurnState : BlackTurnState<br/>(invalid move → stay)
-    FinishedState : FinishedState<br/>(all moves → ignored)
+    FinishedState : FinishedState<br/>(all moves → rejected)
 
-    WhiteTurnState --> BlackTurnState : valid move [black can move]
-    BlackTurnState --> WhiteTurnState : valid move [white can move]
+    WhiteTurnState --> BlackTurnState : valid move [opponent has pieces]
+    BlackTurnState --> WhiteTurnState : valid move [opponent has pieces]
 
     WhiteTurnState --> FinishedState : win / resign / disconnect
     BlackTurnState --> FinishedState : win / resign / disconnect

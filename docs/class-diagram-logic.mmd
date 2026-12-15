@@ -7,30 +7,34 @@ classDiagram
     }
 
     class Board {
-        +int SIZE$
-        -Field[][] fields
         +getPiece(Position) Piece
         +placePiece(Position, Piece) void
-        +removePiece(Position) Piece
+        +removePiece(Position) void
         +movePiece(Position, Position) void
+        +countPieces(Color) int
     }
 
     class Field {
         -Position position
         -Piece piece
         +isEmpty() boolean
-        +isDark() boolean
     }
 
     class Piece {
         -Color color
     }
 
+    class Color {
+        <<enumeration>>
+        WHITE
+        BLACK
+    }
+
     class Position {
         -int row
         -int col
-        +fromAlgebraic(String) Position$
-        +toAlgebraic() String
+        +parse(String) Position$
+        +isDark() boolean
     }
 
     class Move {
@@ -41,35 +45,32 @@ classDiagram
 
     class MoveResult {
         -boolean valid
-        -boolean capture
+        -String reason
         -Position capturedPosition
-        -String message
+        +isValid() boolean
+        +isCapture() boolean
     }
 
     class GameEngine {
         <<Facade>>
-        +getBoard() Board
-        +getCurrentTurn() Color
-        +isGameOver() boolean
-        +getWinner() Color
         +makeMove(Color, Move) MoveResult
         +resign(Color) void
+        +getCurrentPlayer() Color
+        +isFinished() boolean
         +addListener(GameListener) void
     }
 
     class Game {
         -Board board
+        -MoveRule rule
         -GameState state
-        -MoveRule moveRule
         -List~GameListener~ listeners
-        -Color winner
-        +setState(GameState) void
     }
 
     class GameState {
         <<State>>
-        +getTurnColor() Color
-        +handleMove(Game, Color, Move) MoveResult
+        +makeMove(Game, Color, Move) MoveResult
+        +getCurrentPlayer() Color
     }
 
     class WhiteTurnState
@@ -78,28 +79,30 @@ classDiagram
 
     class MoveRule {
         <<Strategy>>
-        +validate(Board, Color, Move) MoveResult
+        +check(Board, Move, Color) MoveResult
     }
 
     class StandardPawnRule
 
     class GameListener {
         <<Observer>>
-        +onBoardUpdated(Board) void
+        +onMoveMade(Move, MoveResult) void
         +onTurnChanged(Color) void
-        +onGameOver(Color, String) void
+        +onGameOver(Color) void
     }
 
     BoardFactory ..> Board
     Board "1" *-- "64" Field
     Field "1" o-- "0..1" Piece
     Field "1" --> "1" Position
+    Piece "1" --> "1" Color
     Move "1" --> "2" Position
+    MoveResult "1" --> "0..1" Position
 
     GameEngine <|.. Game
     Game "1" o-- "1" Board
     Game "1" *-- "1" GameState
-    Game "1" *-- "1" MoveRule
+    Game "1" o-- "1" MoveRule
     Game "1" o-- "*" GameListener
 
     GameState <|.. WhiteTurnState
