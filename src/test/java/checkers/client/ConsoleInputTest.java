@@ -27,7 +27,8 @@ class ConsoleInputTest {
     @Test
     void shouldDetectQuitCommand() {
         assertTrue(consoleInput.isQuitCommand("quit"));
-        assertTrue(consoleInput.isQuitCommand(" EXIT "));
+        assertTrue(consoleInput.isQuitCommand(" RESIGN "));
+        assertFalse(consoleInput.isQuitCommand("exit"));
         assertFalse(consoleInput.isQuitCommand("A3-B4"));
     }
 }

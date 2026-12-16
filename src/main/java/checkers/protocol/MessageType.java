@@ -8,7 +8,5 @@ public enum MessageType {
     BOARD,
     TURN,
     INFO,
-    ERROR,
-    MOVE,
-    QUIT
+    ERROR
 }

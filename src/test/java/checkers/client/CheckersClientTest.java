@@ -32,7 +32,7 @@ class CheckersClientTest {
             String simulatedUserTyping = String.join("\n",
                     "niepoprawny_ruch",
                     "a3-b4",
-                    "exit"
+                    "quit"
             ) + "\n";
 
             CheckersClient client = new CheckersClient(

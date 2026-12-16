@@ -25,13 +25,14 @@ class ServerMessageTest {
 
     @Test
     void shouldParseMessageWithoutPayload() {
-        ServerMessage parsed = ServerMessage.parse("QUIT");
-        assertEquals(MessageType.QUIT, parsed.getType());
+        ServerMessage parsed = ServerMessage.parse("TURN");
+        assertEquals(MessageType.TURN, parsed.getType());
         assertEquals("", parsed.getPayload());
     }
 
     @Test
     void shouldThrowOnInvalidMessageType() {
         assertThrows(IllegalArgumentException.class, () -> ServerMessage.parse("UNKNOWN test"));
+        assertThrows(IllegalArgumentException.class, () -> ServerMessage.parse("QUIT"));
     }
 }

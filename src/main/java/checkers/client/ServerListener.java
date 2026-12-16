@@ -76,9 +76,6 @@ public class ServerListener implements Runnable {
                 }
             }
             case ERROR -> view.printMessage("[BŁĄD] " + message.getPayload());
-            case MOVE, QUIT -> {
-                // Komendy klienta — serwer nie wysyła ich do gracza
-            }
         }
     }
 }

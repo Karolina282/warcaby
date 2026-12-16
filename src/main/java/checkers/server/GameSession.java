@@ -44,9 +44,19 @@ public class GameSession implements GameListener {
     }
 
     /** Rozpoczyna grę, wysyłając obu graczom początkową planszę i informację o turze. */
-    public void startGame() {
+    public synchronized void startGame() {
         broadcastBoard();
-        broadcast(new ServerMessage(MessageType.TURN, gameEngine.getCurrentPlayer().name()));
+        // Gracz mógł już wyjść przed startem – wtedy gra jest zakończona i nie ma czyjej tury ogłaszać.
+        if (!gameEngine.isFinished()) {
+            broadcast(new ServerMessage(MessageType.TURN, gameEngine.getCurrentPlayer().name()));
+        }
+    }
+
+    /** Rozłączenie gracza traktujemy jak poddanie (jeśli gra jeszcze trwa). */
+    public synchronized void handlePlayerDisconnected(Color playerColor) {
+        if (!gameEngine.isFinished()) {
+            gameEngine.resign(playerColor);
+        }
     }
 
     /** Przetwarza polecenie tekstowe odebrane od konkretnego gracza. */

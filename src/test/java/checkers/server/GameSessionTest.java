@@ -1,5 +1,7 @@
 package checkers.server;
 
+import checkers.logic.Game;
+import checkers.model.BoardFactory;
 import checkers.model.Color;
 import checkers.model.MoveResult;
 import checkers.model.Position;
@@ -10,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,5 +49,34 @@ class GameSessionTest {
         // Poddanie kończy grę
         session.handleClientInput(Color.WHITE, "QUIT");
         assertTrue(blackInbox.stream().anyMatch(m -> m.getType() == MessageType.INFO && m.getPayload().contains("BLACK")));
+    }
+
+    @Test
+    void shouldNotCrashWhenPlayerQuitsBeforeGameStarts() {
+        GameSession session = new GameSession(new Game(BoardFactory.create()));
+        List<ServerMessage> whiteInbox = new ArrayList<>();
+        session.registerPlayer(Color.WHITE, whiteInbox::add);
+        session.registerPlayer(Color.BLACK, m -> { });
+
+        session.handleClientInput(Color.WHITE, "QUIT");
+
+        assertDoesNotThrow(session::startGame);
+        assertTrue(whiteInbox.stream().noneMatch(m -> m.getType() == MessageType.TURN));
+    }
+
+    @Test
+    void shouldResignOnlyOnceWhenPlayerQuitsAndThenDisconnects() {
+        GameSession session = new GameSession(new Game(BoardFactory.create()));
+        List<ServerMessage> whiteInbox = new ArrayList<>();
+        List<ServerMessage> blackInbox = new ArrayList<>();
+        session.registerPlayer(Color.WHITE, whiteInbox::add);
+        session.registerPlayer(Color.BLACK, blackInbox::add);
+        session.startGame();
+
+        session.handleClientInput(Color.WHITE, "QUIT");
+        session.handlePlayerDisconnected(Color.WHITE);
+
+        assertEquals(1, blackInbox.stream().filter(m -> m.getPayload().contains("KONIEC GRY")).count());
+        assertTrue(whiteInbox.stream().noneMatch(m -> m.getType() == MessageType.ERROR));
     }
 }

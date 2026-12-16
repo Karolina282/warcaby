@@ -24,6 +24,6 @@ public class ConsoleInput {
             return false;
         }
         String cmd = rawInput.trim();
-        return "quit".equalsIgnoreCase(cmd) || "exit".equalsIgnoreCase(cmd);
+        return "quit".equalsIgnoreCase(cmd) || "resign".equalsIgnoreCase(cmd);
     }
 }

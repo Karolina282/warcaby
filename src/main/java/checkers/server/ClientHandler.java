@@ -51,7 +51,7 @@ public class ClientHandler implements Runnable {
             // Błąd odczytu gniazda (nagłe zerwanie połączenia)
         } finally {
             if (running) {
-                session.handleClientInput(playerColor, "QUIT");
+                session.handlePlayerDisconnected(playerColor);
             }
             close();
         }

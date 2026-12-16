@@ -43,8 +43,6 @@ classDiagram
         TURN
         INFO
         ERROR
-        MOVE
-        QUIT
     }
 
     class BoardSerializer {
@@ -77,6 +75,7 @@ classDiagram
         +registerPlayer(Color, Consumer) void
         +startGame() void
         +handleClientInput(Color, String) void
+        +handlePlayerDisconnected(Color) void
     }
 
     class CommandParser {
