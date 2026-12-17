@@ -9,7 +9,6 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Klient konsolowy gry w warcaby. Łączy się z serwerem, odbiera stan gry,
@@ -42,46 +41,47 @@ public class CheckersClient {
         this.userInputSource = userInputSource;
     }
 
-    /** Uruchamia klienta i obsługuje pętlę wprowadzania ruchów przez gracza. */
+    /**
+     * Uruchamia klienta. Wejście użytkownika czytamy w osobnym wątku, a w tym wątku słuchamy serwera,
+     * więc klient kończy działanie sam, gdy serwer zamknie grę - bez czekania na kolejną linię z konsoli.
+     */
     public void start() throws IOException {
-        AtomicBoolean connected = new AtomicBoolean(true);
+        // Scannera celowo nie zamykamy: wątek wejścia może jeszcze czekać na konsolę.
+        Scanner scanner = new Scanner(userInputSource);
 
         try (Socket socket = new Socket(host, port);
              BufferedReader in = new BufferedReader(
                      new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
              PrintWriter out = new PrintWriter(
-                     socket.getOutputStream(), true, StandardCharsets.UTF_8);
-             Scanner scanner = new Scanner(userInputSource)) {
+                     socket.getOutputStream(), true, StandardCharsets.UTF_8)) {
 
             view.printMessage("Połączono z serwerem " + host + ":" + port + ". Oczekiwanie na drugiego gracza...");
 
-            ServerListener listener = new ServerListener(in, view, () -> {
-                connected.set(false);
-                try {
-                    socket.close();
-                } catch (IOException ignored) {
-                }
-            });
+            ServerListener listener = new ServerListener(in, view, () -> { });
 
-            Thread listenerThread = new Thread(listener, "Server-Listener");
-            listenerThread.setDaemon(true);
-            listenerThread.start();
+            Thread inputThread = new Thread(() -> readUserInput(scanner, out), "Console-Input");
+            inputThread.setDaemon(true);
+            inputThread.start();
 
-            while (connected.get() && scanner.hasNextLine()) {
-                String rawLine = scanner.nextLine();
+            listener.run();
+        }
+    }
 
-                if (input.isQuitCommand(rawLine)) {
-                    out.println("QUIT");
-                    listener.stop();
-                    break;
-                }
+    /** Czyta komendy gracza, waliduje je lokalnie i wysyła do serwera, aż do QUIT lub końca wejścia. */
+    private void readUserInput(Scanner scanner, PrintWriter out) {
+        while (scanner.hasNextLine()) {
+            String rawLine = scanner.nextLine();
 
-                try {
-                    Move move = input.parseMove(rawLine);
-                    out.println(move.toString());
-                } catch (IllegalArgumentException e) {
-                    view.printMessage("[BŁĄD] " + e.getMessage());
-                }
+            if (input.isQuitCommand(rawLine)) {
+                out.println("QUIT");
+                return;
+            }
+
+            try {
+                Move move = input.parseMove(rawLine);
+                out.println(move.toString());
+            } catch (IllegalArgumentException e) {
+                view.printMessage("[BŁĄD] " + e.getMessage());
             }
         }
     }
