@@ -22,7 +22,7 @@ public class Move {
         }
         String[] parts = text.trim().split("-");
         if (parts.length != 2) {
-            throw new IllegalArgumentException("Niepoprawny zapis ruchu: ");
+            throw new IllegalArgumentException("Niepoprawny zapis ruchu ");
         }
         Position from = Position.parse(parts[0]);
         Position to = Position.parse(parts[1]);
