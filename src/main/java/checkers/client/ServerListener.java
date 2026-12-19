@@ -9,7 +9,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 
 /**
- * Nasłuchuje w osobnym wątku wiadomości wysyłanych przez serwer i aktualizuje widok konsoli.
+ * Nasłuchuje w osobnym wątku wiadomości wysyłanych przez serwer i aktualizuje
+ * widok konsoli.
  */
 public class ServerListener implements Runnable {
 
@@ -66,7 +67,7 @@ public class ServerListener implements Runnable {
             case TURN -> {
                 Color currentTurn = Color.valueOf(message.getPayload());
                 String label = (currentTurn == Color.WHITE) ? "BIAŁYCH (w)" : "CZARNYCH (b)";
-                view.printMessage("Tura gracza: " + label + " — wpisz ruch (np. A3-B4) lub QUIT:");
+                view.printMessage("Tura gracza: " + label + "  wpisz ruch (np. A3-B4) lub QUIT:");
             }
             case INFO -> {
                 String info = message.getPayload();
