@@ -7,6 +7,8 @@ public enum MessageType {
     WELCOME,
     BOARD,
     TURN,
+    MOVES,
     INFO,
-    ERROR
+    ERROR,
+    GAME_OVER
 }
