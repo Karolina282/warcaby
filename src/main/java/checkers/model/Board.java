@@ -55,6 +55,49 @@ public class Board {
         placePiece(to, piece);
     }
 
+    /**
+     * Tworzy niezależną kopię planszy: nowe pola i nowe piony
+     * Zmiany na kopii (np. przy szukaniu bić) nie zmieniają oryginału
+     */
+    public Board copy() {
+        Board copy = new Board();
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                Piece piece = fields[row][col].getPiece();
+                if (piece != null) {
+                    copy.fields[row][col].setPiece(new Piece(piece.getColor(), piece.getType()));
+                }
+            }
+        }
+        return copy;
+    }
+
+    /**
+     * Układ planszy jako tekst z 64 znaków, wiersz po wierszu od A1 do H8:
+     * '.' puste pole, 'w' biały pion, 'W' biała damka, 'b' czarny pion, 'B' czarna
+     * damka
+     * Ten sam układ zawsze daje ten sam tekst, więc DrawDetector może liczyć
+     * powtórzenia
+     */
+    public String toKey() {
+        StringBuilder key = new StringBuilder();
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                Piece piece = fields[row][col].getPiece();
+                if (piece == null) {
+                    key.append('.');
+                } else {
+                    char symbol = piece.getColor() == Color.WHITE ? 'w' : 'b';
+                    if (piece.isKing()) {
+                        symbol = Character.toUpperCase(symbol);
+                    }
+                    key.append(symbol);
+                }
+            }
+        }
+        return key.toString();
+    }
+
     /** Liczy piony danego koloru */
     public int countPieces(Color color) {
         int count = 0;
