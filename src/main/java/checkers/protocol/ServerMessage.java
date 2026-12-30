@@ -1,5 +1,6 @@
 package checkers.protocol;
 
+import checkers.logic.GameEndReason;
 import checkers.model.Color;
 
 /**
@@ -8,6 +9,9 @@ import checkers.model.Color;
  */
 public class ServerMessage {
 
+    /** Wynik w komunikacie GAME_OVER, gdy nikt nie wygrał. */
+    public static final String DRAW = "DRAW";
+
     private final MessageType type;
     private final String payload;
 
@@ -15,7 +19,7 @@ public class ServerMessage {
      * payload - to nasza akcja -np. "C3-D4" albo nie twoja tura
      * @param type
      * @param payload
-     */ 
+     */
     public ServerMessage(MessageType type, String payload) {
         if (type == null) {
             throw new IllegalArgumentException("Typ komunikatu nie może być null");
@@ -30,6 +34,26 @@ public class ServerMessage {
             throw new IllegalArgumentException("Kolor gracza nie może być null");
         }
         return new ServerMessage(MessageType.WELCOME, color.name());
+    }
+
+    /** Tworzy komunikat z listą legalnych ruchów gracza ("MOVES A3-B4;C3-D4"). */
+    public static ServerMessage moves(String serializedMoves) {
+        return new ServerMessage(MessageType.MOVES, serializedMoves);
+    }
+
+    /**
+     * Tworzy komunikat o końcu gry, np. "GAME_OVER WHITE RESIGNATION"
+     * albo "GAME_OVER DRAW DRAW_REPETITION". Przy remisie winner jest równy null.
+     */
+    public static ServerMessage gameOver(Color winner, GameEndReason reason) {
+        if (reason == null) {
+            throw new IllegalArgumentException("Powód końca gry nie może być null");
+        }
+        if ((winner == null) != reason.isDraw()) {
+            throw new IllegalArgumentException("Zwycięzca nie pasuje do powodu końca gry: " + reason);
+        }
+        String result = (winner == null) ? DRAW : winner.name();
+        return new ServerMessage(MessageType.GAME_OVER, result + " " + reason.name());
     }
 
     /** Parsuje surową linię tekstu odebraną z gniazda sieciowego. */
