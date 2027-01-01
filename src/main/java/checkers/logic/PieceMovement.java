@@ -34,6 +34,9 @@ public interface PieceMovement {
      * Wzorzec Factory: zwraca sposób ruchu odpowiedni dla bierki (pion albo damka)
      */
     static PieceMovement forPiece(Piece piece) {
+        if (piece.isKing()) {
+            return new KingMovement();
+        }
         return new PawnMovement();
     }
 }
