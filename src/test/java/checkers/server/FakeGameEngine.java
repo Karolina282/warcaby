@@ -1,5 +1,6 @@
 package checkers.server;
 
+import checkers.logic.GameEndReason;
 import checkers.logic.GameEngine;
 import checkers.logic.GameListener;
 import checkers.model.Board;
@@ -21,6 +22,8 @@ class FakeGameEngine implements GameEngine {
     Color resignedPlayer;
     MoveResult nextResult = MoveResult.ok();
     boolean finished;
+    List<Move> legalMoves = List.of();
+    GameEndReason endReason;
 
     @Override
     public MoveResult makeMove(Color player, Move move) {
@@ -37,6 +40,7 @@ class FakeGameEngine implements GameEngine {
     public void resign(Color player) {
         this.resignedPlayer = player;
         this.finished = true;
+        this.endReason = GameEndReason.RESIGNATION;
         listeners.forEach(l -> l.onGameOver(player.opposite()));
     }
 
@@ -63,5 +67,15 @@ class FakeGameEngine implements GameEngine {
     @Override
     public void addListener(GameListener listener) {
         listeners.add(listener);
+    }
+
+    @Override
+    public List<Move> getLegalMoves(Color player) {
+        return legalMoves;
+    }
+
+    @Override
+    public GameEndReason getEndReason() {
+        return endReason;
     }
 }

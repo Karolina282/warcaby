@@ -37,6 +37,7 @@ class CheckersServerTest {
 
             assertTrue(whiteIn.readLine().startsWith("BOARD "));
             assertEquals("TURN WHITE", whiteIn.readLine());
+            assertTrue(whiteIn.readLine().startsWith("MOVES"));
 
             assertTrue(blackIn.readLine().startsWith("BOARD "));
             assertEquals("TURN WHITE", blackIn.readLine());
